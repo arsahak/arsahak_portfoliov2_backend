@@ -2,11 +2,19 @@ import mongoose, { Document, Schema, Types } from "mongoose";
 
 export const CONVERSATION_STATUSES = ["open", "closed"] as const;
 export type ConversationStatus = (typeof CONVERSATION_STATUSES)[number];
+export const CONVERSATION_SOURCES = ["chatbot", "contact_form"] as const;
+export type ConversationSource = (typeof CONVERSATION_SOURCES)[number];
 export type MessageSender = "customer" | "visitor" | "staff";
 
 export interface IMessageConversation extends Document {
   customer?: Types.ObjectId;
   visitorId?: string;
+  source: ConversationSource;
+  contactName?: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  projectName?: string;
+  projectType?: string;
   status: ConversationStatus;
   lastMessage: string;
   lastMessageAt: Date;
@@ -31,6 +39,17 @@ const conversationSchema = new Schema<IMessageConversation>(
   {
     customer: { type: Schema.Types.ObjectId, ref: "User" },
     visitorId: { type: String, trim: true, maxlength: 100 },
+    source: {
+      type: String,
+      enum: CONVERSATION_SOURCES,
+      default: "chatbot",
+      index: true,
+    },
+    contactName: { type: String, trim: true, maxlength: 100 },
+    contactEmail: { type: String, trim: true, lowercase: true, maxlength: 200 },
+    contactPhone: { type: String, trim: true, maxlength: 40 },
+    projectName: { type: String, trim: true, maxlength: 120 },
+    projectType: { type: String, trim: true, maxlength: 120 },
     status: { type: String, enum: CONVERSATION_STATUSES, default: "open" },
     lastMessage: { type: String, trim: true, default: "", maxlength: 2000 },
     lastMessageAt: { type: Date, default: Date.now },

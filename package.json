@@ -9,7 +9,9 @@
     "start": "node dist/server.js",
     "seed:superadmin": "ts-node scripts/seedSuperAdmin.ts",
     "seed:categories": "ts-node scripts/seedDefaultCategories.ts",
-    "seed:insight-categories": "ts-node scripts/seedDefaultInsightCategories.ts"
+    "seed:insight-categories": "ts-node scripts/seedDefaultInsightCategories.ts",
+    "seed:insights": "ts-node scripts/seedDefaultInsights.ts",
+    "seed:portfolios": "ts-node scripts/seedDefaultPortfolios.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -1,10 +1,13 @@
 import type { Request, Response } from "express";
+import { randomUUID } from "crypto";
 import mongoose from "mongoose";
 import { asyncHandler } from "../middleware/asyncHandler";
 import {
   CONVERSATION_STATUSES,
+  CONVERSATION_SOURCES,
   Message,
   MessageConversation,
+  type ConversationSource,
   type ConversationStatus,
 } from "../models/messages.model";
 import { ApiError } from "../utils/ApiError";
@@ -125,6 +128,55 @@ export const sendClientMessage = asyncHandler(async (req: Request, res: Response
   return ApiResponse(res, 201, "Message sent successfully", event);
 });
 
+export const submitContactMessage = asyncHandler(async (req: Request, res: Response) => {
+  const name = String(req.body.name || "").trim();
+  const email = String(req.body.email || "").trim().toLowerCase();
+  const phone = String(req.body.phone || "").trim();
+  const projectName = String(req.body.projectName || "").trim();
+  const projectType = String(req.body.projectType || "").trim();
+  const submittedMessage = String(req.body.message || "").trim();
+  const text =
+    submittedMessage ||
+    `${name} would like to discuss ${projectType || projectName || "a new project"}.`;
+  const visitorId = randomUUID();
+
+  const conversation = await MessageConversation.create({
+    visitorId,
+    source: "contact_form",
+    contactName: name,
+    contactEmail: email,
+    contactPhone: phone || undefined,
+    projectName: projectName || undefined,
+    projectType: projectType || undefined,
+    status: "open",
+    lastMessage: text,
+    lastMessageAt: new Date(),
+    unreadForStaff: 1,
+  });
+
+  const message = await Message.create({
+    conversation: conversation._id,
+    visitorId,
+    sender: "visitor",
+    text,
+  });
+  const event = {
+    conversationId: String(conversation._id),
+    message,
+    source: "contact_form",
+  };
+
+  emitNewMessage(String(conversation._id), event);
+  emitConversationUpdated(String(conversation._id), {
+    conversationId: String(conversation._id),
+    source: "contact_form",
+  });
+
+  return ApiResponse(res, 201, "Project inquiry received successfully", {
+    conversationId: String(conversation._id),
+  });
+});
+
 export const listConversations = asyncHandler(async (req: Request, res: Response) => {
   const page = Math.max(1, Number(req.query.page) || 1);
   const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 10));
@@ -132,7 +184,18 @@ export const listConversations = asyncHandler(async (req: Request, res: Response
   if (status !== "all" && !CONVERSATION_STATUSES.includes(status as ConversationStatus)) {
     throw new ApiError(400, "Invalid conversation status");
   }
+  const source = String(req.query.source || "all");
+  if (source !== "all" && !CONVERSATION_SOURCES.includes(source as ConversationSource)) {
+    throw new ApiError(400, "Invalid conversation source");
+  }
   const filter: Record<string, unknown> = status === "all" ? {} : { status };
+  const andFilters: Record<string, unknown>[] = [];
+  if (source === "contact_form") andFilters.push({ source: "contact_form" });
+  if (source === "chatbot") {
+    andFilters.push({
+      $or: [{ source: "chatbot" }, { source: { $exists: false } }],
+    });
+  }
   const search = String(req.query.search || "").trim();
   if (search) {
     const safeSearch = escapeRegex(search);
@@ -145,12 +208,20 @@ export const listConversations = asyncHandler(async (req: Request, res: Response
         { phone: { $regex: safeSearch, $options: "i" } },
       ],
     }).distinct("_id");
-    filter.$or = [
-      { customer: { $in: customerIds } },
-      { visitorId: { $regex: safeSearch, $options: "i" } },
-      { lastMessage: { $regex: safeSearch, $options: "i" } },
-    ];
+    andFilters.push({
+      $or: [
+        { customer: { $in: customerIds } },
+        { visitorId: { $regex: safeSearch, $options: "i" } },
+        { contactName: { $regex: safeSearch, $options: "i" } },
+        { contactEmail: { $regex: safeSearch, $options: "i" } },
+        { contactPhone: { $regex: safeSearch, $options: "i" } },
+        { projectName: { $regex: safeSearch, $options: "i" } },
+        { projectType: { $regex: safeSearch, $options: "i" } },
+        { lastMessage: { $regex: safeSearch, $options: "i" } },
+      ],
+    });
   }
+  if (andFilters.length) filter.$and = andFilters;
 
   const [conversations, total, totalCount, openCount, unreadCount, totalMessages] = await Promise.all([
     MessageConversation.find(filter)
