@@ -17,7 +17,7 @@ const swaggerHtml = `<!doctype html>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Fish Me Aqua API Documentation</title>
+    <title>Arsahak Portfolio API Documentation</title>
     <link rel="icon" href="data:," />
     <link
       rel="stylesheet"

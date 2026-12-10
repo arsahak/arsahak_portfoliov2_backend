@@ -1,6 +1,6 @@
-# Fish Me Aqua Backend
+# Arsahak Portfolio Backend
 
-The Fish Me Aqua Backend powers the public website and staff dashboard. It securely manages customer and staff authentication, products, categories, orders, customer accounts, verified reviews, and profile information.
+The Arsahak Portfolio Backend powers the public website and staff dashboard. It securely manages customer and staff authentication, products, categories, orders, customer accounts, verified reviews, and profile information.
 
 It also stores customer and visitor support conversations, delivers real-time chat updates, and provides period-based order, revenue, delivery, and best-selling product analytics for the dashboard.
 

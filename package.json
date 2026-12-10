@@ -1,7 +1,7 @@
 {
-  "name": "fishme-aqua-backend",
+  "name": "arsahak-portfolio-backend",
   "version": "1.0.0",
-  "description": "Express API server for Fish Me Aqua",
+  "description": "Express API server for the Arsahak Portfolio",
   "main": "dist/server.js",
   "scripts": {
     "dev": "nodemon",

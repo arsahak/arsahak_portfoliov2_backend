@@ -127,7 +127,7 @@ const addressSchema = new Schema<IAddress>(
  *           example: John Doe
  *         companyName:
  *           type: string
- *           example: Fish Me Aqua Ltd.
+ *           example: Arsahak Portfolio
  *         address:
  *           $ref: '#/components/schemas/Address'
  *         shipToDifferentAddress:

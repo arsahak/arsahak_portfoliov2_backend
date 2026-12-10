@@ -31,13 +31,13 @@ const slugify = (text: string): string =>
  *           example: 656f1c2e8f1b2c0012a34567
  *         name:
  *           type: string
- *           example: Freshwater Aquariums
+ *           example: Web Development
  *         slug:
  *           type: string
- *           example: freshwater-aquariums
+ *           example: web-development
  *         description:
  *           type: string
- *           example: Tanks, kits, and accessories for freshwater setups
+ *           example: Full-stack web applications and SaaS products
  *         image:
  *           type: string
  *           example: https://example.com/categories/freshwater.jpg

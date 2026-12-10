@@ -8,9 +8,9 @@ const options: swaggerJsdoc.Options = {
   definition: {
     openapi: "3.0.0",
     info: {
-      title: "Fish Me Aqua API",
+      title: "Arsahak Portfolio API",
       version: "1.0.0",
-      description: "REST API documentation for the Fish Me Aqua backend",
+      description: "REST API documentation for the Arsahak Portfolio backend (arsahak.info)",
     },
     servers: [
       {
