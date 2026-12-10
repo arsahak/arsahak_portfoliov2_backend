@@ -1,5 +1,4 @@
 import express from "express";
-import path from "path";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
@@ -63,6 +62,9 @@ app.get(["/api-docs", "/api-docs/"], (_req, res) => {
 });
 app.get("/api-docs.json", (_req, res) => res.json(swaggerSpec));
 
+// Behind Nginx on the VPS: trust X-Forwarded-* (real client IP and https).
+app.set("trust proxy", 1);
+
 app.use(helmet());
 app.use(
   cors({
@@ -72,12 +74,6 @@ app.use(
 );
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(
-  "/uploads",
-  express.static(path.resolve(process.cwd(), "uploads"), {
-    maxAge: env.isProduction ? "7d" : 0,
-  }),
-);
 
 if (!env.isProduction) {
   app.use(morgan("dev"));

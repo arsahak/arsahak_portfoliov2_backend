@@ -112,7 +112,7 @@ const defaultPortfolios: DefaultPortfolio[] = [
       source: "youtube",
       url: "https://www.youtube.com/watch?v=ysz5S6PUM-U",
     },
-    featureImage: "https://i.ibb.co/HTybm5SZ/Group-11-png.png",
+    featureImage: "",
     galleryImages: [
       "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1600&q=85",
       "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1600&q=85",

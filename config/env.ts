@@ -13,7 +13,7 @@ const publicUrl = deploymentHost
     : `https://${deploymentHost.replace(/\/$/, "")}`
   : `http://localhost:${port}`;
 
-const requiredVars = ["MONGO_URI", "JWT_SECRET", "IMAGEBB_API_KEY"] as const;
+const requiredVars = ["MONGO_URI", "JWT_SECRET"] as const;
 
 for (const key of requiredVars) {
   if (!process.env[key]) {
@@ -35,5 +35,14 @@ export const env = {
   publicUrl,
   jwtSecret: process.env.JWT_SECRET as string,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "7d",
-  imagebbApiKey: process.env.IMAGEBB_API_KEY as string,
+  // Contabo Object Storage (S3-compatible) for images, videos and PDFs
+  storage: {
+    endpoint: (process.env.STORAGE_ENDPOINT || "").replace(/\/$/, ""),
+    region: process.env.STORAGE_REGION || "default",
+    bucket: process.env.STORAGE_BUCKET || "",
+    accessKey: process.env.STORAGE_ACCESS_KEY || "",
+    secretKey: process.env.STORAGE_SECRET_KEY || "",
+    publicUrl: (process.env.STORAGE_PUBLIC_URL || "").replace(/\/$/, ""),
+    folder: process.env.STORAGE_FOLDER || "portfolio-website",
+  },
 };

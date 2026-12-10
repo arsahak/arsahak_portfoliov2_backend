@@ -105,8 +105,6 @@ const validateFiles = (files?: UploadedFiles) => {
   }
 };
 
-const requestBaseUrl = (req: Request) => `${req.protocol}://${req.get("host")}`;
-
 export const getPortfolios = asyncHandler(async (req: Request, res: Response) => {
   const page = Math.max(1, Number.parseInt(String(req.query.page || "1"), 10) || 1);
   const limit = Math.min(100, Math.max(1, Number.parseInt(String(req.query.limit || "20"), 10) || 20));
@@ -220,7 +218,7 @@ export const createPortfolio = asyncHandler(async (req: Request, res: Response) 
 
     const videoSource = req.body.videoSource === "youtube" ? "youtube" : "upload";
     if (videoSource === "upload" && videoFile) {
-      uploadedVideo = await savePortfolioVideo(videoFile, requestBaseUrl(req));
+      uploadedVideo = await savePortfolioVideo(videoFile);
     }
     const projectVideoUrl = videoSource === "youtube" ? String(req.body.videoUrl || "").trim() : uploadedVideo;
     const amount = Number(req.body.budgetAmount || 0);
@@ -343,7 +341,7 @@ export const updatePortfolio = asyncHandler(async (req: Request, res: Response) 
       portfolio.projectVideo = videoUrl ? { source: "youtube", url: videoUrl } : undefined;
       if (oldVideo && portfolio.projectVideo?.url !== oldVideo) oldVideoToDelete = oldVideo;
     } else if (videoFile) {
-      newVideo = await savePortfolioVideo(videoFile, requestBaseUrl(req));
+      newVideo = await savePortfolioVideo(videoFile);
       portfolio.projectVideo = { source: "upload", url: newVideo };
       if (oldVideo) oldVideoToDelete = oldVideo;
     } else if (portfolio.projectVideo?.source === "youtube") {
