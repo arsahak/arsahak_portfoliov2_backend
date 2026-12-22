@@ -35,6 +35,8 @@ export const env = {
   publicUrl,
   jwtSecret: process.env.JWT_SECRET as string,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "7d",
+  // The key the website sends to save E-Pad documents (the same key is in the website code).
+  epadApiKey: process.env.EPAD_API_KEY || "rpTKmOORXAfIOUzJX7z7WiP69CpNLo9K",
   // Contabo Object Storage (S3-compatible) for images, videos and PDFs
   storage: {
     endpoint: (process.env.STORAGE_ENDPOINT || "").replace(/\/$/, ""),

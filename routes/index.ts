@@ -11,6 +11,7 @@ import reviewRoutes from "./review.route";
 import clientRoutes from "./client.route";
 import messagesRoutes from "./messages.route";
 import dashboardRoutes from "./dashboard.route";
+import epadRoutes from "./epad.route";
 
 const router = Router();
 
@@ -50,5 +51,6 @@ router.use("/clients", clientRoutes);
 router.use("/customers", clientRoutes);
 router.use("/messages", messagesRoutes);
 router.use("/dashboard", dashboardRoutes);
+router.use("/epad", epadRoutes);
 
 export default router;

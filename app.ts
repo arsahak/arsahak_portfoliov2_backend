@@ -72,6 +72,8 @@ app.use(
     credentials: true,
   })
 );
+// E-Pad documents can carry an uploaded signature image, so they get a larger limit.
+app.use("/api/v1/epad", express.json({ limit: "2mb" }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
