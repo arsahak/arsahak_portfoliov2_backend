@@ -99,7 +99,8 @@ export const getEpadRefStatus = asyncHandler(async (req: Request, res: Response)
  * Saves a document when the website's E-Pad downloads it. A new reference is
  * created. The same reference with the same content only counts the download.
  * The same reference with different content is refused (409) unless `replace`
- * is set, so one number never quietly ends up on two documents.
+ * is set, so one number never quietly ends up on two documents. An invoice
+ * number can never be replaced.
  */
 export const issueEpadDocument = asyncHandler(async (req: Request, res: Response) => {
   const signatory = req.body.signatory ?? {};
@@ -161,7 +162,9 @@ export const issueEpadDocument = asyncHandler(async (req: Request, res: Response
     });
   }
 
-  if (req.body.replace !== true) return conflict(res, existing);
+  // An invoice number belongs to one invoice for good: it can never be replaced.
+  const isInvoice = existing.kind === "invoice" || fields.kind === "invoice";
+  if (isInvoice || req.body.replace !== true) return conflict(res, existing);
 
   const updated = await EpadDocument.findByIdAndUpdate(
     existing._id,
